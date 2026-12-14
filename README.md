@@ -1,32 +1,29 @@
 # Trigger Leapwork Play Runlist
 
-This GitHub Action triggers a Leapwork Play runlist. It sends a single HTTPS `POST` to a trigger URL you provide, with the trigger secret in the `x-trigger-secret` header and with no request body.
+This GitHub Action starts a Leapwork Play runlist. It sends one HTTPS `POST` to the runlist trigger URL, with your trigger secret in the `x-trigger-secret` header. It does not send a request body.
 
-A successful call is an HTTP 2xx response whose JSON `status` is `success`. The Action then publishes the run ID, run log ID, runlist name, and the full JSON body as step outputs.
+When Leapwork accepts the trigger, the Action returns the run ID, run log ID, runlist name, and the full JSON response. It does not wait for the run to finish, and the run ID is not a pass or fail result.
 
-This Action only confirms that the run was triggered. It does not poll Leapwork and it does not wait for the run to finish or for a pass/fail result.
+## Get the trigger URL and secret
 
-## Inputs
+In Leapwork Play, open the runlist you want to start, then open the **Trigger** tab.
 
-| Input | Required | Description |
-| --- | --- | --- |
-| `trigger-url` | Yes | HTTPS URL that triggers the runlist. Supply it from a repository or organization variable. |
-| `trigger-secret` | Yes | Secret sent in the `x-trigger-secret` header. Supply it from a GitHub Actions secret. The Action masks this value in logs. |
+![Runlist Trigger tab. The API endpoint is the trigger URL. The secret is shown under it only when the trigger is created or rotated.](docs/trigger-tab.jpg)
 
-## Outputs
+1. If the runlist has no trigger yet, select **Add trigger**.
+2. Copy the **API endpoint**. That value is `trigger-url`. The trigger must be **Enabled**.
+3. Copy the **Secret** shown under the API endpoint. Leapwork shows this value only once, when you create the trigger or when you select **Rotate secret**. After that, the page only shows that a secret is configured. Store the value when it appears. That value is `trigger-secret`, and the Action sends it in the `x-trigger-secret` header.
 
-| Output | Description |
-| --- | --- |
-| `run-id` | `runId` from the trigger response. |
-| `run-log-id` | `triggerRunLogId` from the trigger response. |
-| `runlist-name` | `ownerAssetName` from the trigger response. |
-| `response` | Full JSON response body. |
+## Add them to the GitHub repository
 
-The Action fails on a network error, a request timeout (30 seconds), a non-2xx response, a body that is not JSON, or a JSON body whose `status` is not `success`.
+In the repository that will run the Action, open **Settings → Secrets and variables → Actions**.
+
+1. Open **Variables** and create `PLAY_TRIGGER_URL`. Paste the API endpoint.
+2. Open **Secrets** and create `PLAY_TRIGGER_SECRET`. Paste the trigger secret.
+
+Keep the secret in GitHub Actions secrets only. Do not put it in the workflow file, in a variable, or in this Action repository. The Action masks the secret in logs.
 
 ## Example workflow
-
-After this Action is published with the `v1` tag, copy [examples/play.yml](examples/play.yml) into the consuming repository as `.github/workflows/play.yml`. That sample pins `leapwork/trigger-play-runlist-action@v1`.
 
 ```yaml
 name: Run Leapwork tests
@@ -48,63 +45,26 @@ jobs:
       - name: Show run details
         run: |
           echo "Run ID: ${{ steps.play.outputs.run-id }}"
+          echo "Run log ID: ${{ steps.play.outputs.run-log-id }}"
           echo "Runlist: ${{ steps.play.outputs.runlist-name }}"
 ```
 
-## Repository variable and secret
+The same workflow is in [examples/play.yml](examples/play.yml).
 
-In the consuming repository, open **Settings → Secrets and variables → Actions**.
+## Inputs
 
-1. Open **Variables** and create `PLAY_TRIGGER_URL`. Set it to the HTTPS trigger URL for a disposable or non-production runlist.
-2. Open **Secrets** and create `PLAY_TRIGGER_SECRET`. Set it to the trigger secret. Prefer a secret you can rotate. GitHub stores this encrypted and this Action masks it in logs.
+| Input | Required | Description |
+| --- | --- | --- |
+| `trigger-url` | Yes | API endpoint from the runlist **Trigger** tab. |
+| `trigger-secret` | Yes | Secret from that same tab, sent in the `x-trigger-secret` header. |
 
-Do not put the trigger secret in the workflow file, in a variable, or in the Action repository.
+## Outputs
 
-## Local development
+| Output | Description |
+| --- | --- |
+| `run-id` | `runId` from the trigger response. This confirms that Leapwork accepted the trigger. |
+| `run-log-id` | `triggerRunLogId` from the trigger response. |
+| `runlist-name` | `ownerAssetName` from the trigger response. |
+| `response` | Full JSON response body. |
 
-Requires Node.js 20 or newer.
-
-```bash
-npm install
-npm test
-npm run build
-```
-
-`npm test` typechecks the TypeScript sources and runs the unit tests with a mocked `fetch`. Tests do not call Leapwork.
-
-`npm run build` bundles `src/index.ts` and `@actions/core` into `dist/index.js` with `@vercel/ncc`. Commit `dist/index.js`. GitHub runs the Action from that file and does not compile TypeScript on the runner.
-
-## Release tagging
-
-After the Action has been tested from a private repository:
-
-1. Make the Action repository public when you are ready for other repositories or the Marketplace to use it.
-2. Tag a release commit, for example `v1.0.0`, and publish a GitHub Release for that tag.
-3. Also maintain a movable major tag `v1` that points at the newest `v1.x.x` release. Consumers can then pin `leapwork/trigger-play-runlist-action@v1`.
-
-Move `v1` forward when you publish a later `v1` release. Do not force-push other tags. Create a new major tag, such as `v2`, only for a breaking change, and point it at the matching `v2.x.x` release.
-
-```bash
-git tag v1.0.0
-git push origin v1.0.0
-git tag -f v1
-git push -f origin v1
-```
-
-Use force-push only for the movable major tag, and only when you intend to move it.
-
-## Marketplace
-
-Publish from a public repository that already has this `action.yml`, a license, a readme, and a GitHub Release.
-
-1. On the release you want to list, use GitHub's Marketplace publication flow.
-2. Choose the **Action** category and submit the listing name, description, and the rest of the required details.
-3. The listing stays tied to this public repository and must pass GitHub's current Marketplace rules and review.
-
-This repository does not publish itself. Creating the GitHub repository, release, and Marketplace listing are manual steps.
-
-## Limitations
-
-- The trigger URL and secret are always supplied by the caller. Nothing in this repository hardcodes them.
-- The Action does not start a browser session, download results, or wait until the Leapwork run completes.
-- `run-id` confirms that Leapwork accepted the trigger. It is not a pass/fail test result.
+The Action fails if the trigger URL is unreachable, the request takes longer than 30 seconds, Leapwork returns a non-2xx response, the body is not JSON, or the JSON `status` is not `success`.

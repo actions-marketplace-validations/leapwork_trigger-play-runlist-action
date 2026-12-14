@@ -1,6 +1,6 @@
-# Copy this file into the consuming repository as .github/workflows/play.yml
-# after leapwork/trigger-play-runlist-action has a published v1 release.
-# Set PLAY_TRIGGER_URL and PLAY_TRIGGER_SECRET in that repository.
+# Copy this file into your repository as .github/workflows/play.yml.
+# Set PLAY_TRIGGER_URL from the runlist Trigger tab API endpoint.
+# Set PLAY_TRIGGER_SECRET from the secret on that same tab.
 # Do not commit a real trigger secret.
 
 name: Run Leapwork tests
