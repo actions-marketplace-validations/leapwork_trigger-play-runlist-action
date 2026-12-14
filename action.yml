@@ -1,4 +1,4 @@
-name: Trigger Leapwork Play Runlist
+name: trigger-play-runlist-action
 description: Trigger a Leapwork Play runlist and return the run ID
 branding:
   icon: play-circle

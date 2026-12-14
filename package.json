@@ -1,5 +1,5 @@
 {
-  "name": "play-github-action",
+  "name": "trigger-play-runlist-action",
   "version": "1.0.0",
   "private": false,
   "description": "GitHub Action to trigger a Leapwork Play runlist",

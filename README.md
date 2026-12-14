@@ -26,7 +26,7 @@ The Action fails on a network error, a request timeout (30 seconds), a non-2xx r
 
 ## Example workflow
 
-After this Action is published with the `v1` tag, copy [examples/play.yml](examples/play.yml) into the consuming repository as `.github/workflows/play.yml`. That sample pins `leapwork/play-github-action@v1`.
+After this Action is published with the `v1` tag, copy [examples/play.yml](examples/play.yml) into the consuming repository as `.github/workflows/play.yml`. That sample pins `leapwork/trigger-play-runlist-action@v1`.
 
 ```yaml
 name: Run Leapwork tests
@@ -39,7 +39,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Trigger runlist
-        uses: leapwork/play-github-action@v1
+        uses: leapwork/trigger-play-runlist-action@v1
         id: play
         with:
           trigger-url: ${{ vars.PLAY_TRIGGER_URL }}
@@ -80,7 +80,7 @@ After the Action has been tested from a private repository:
 
 1. Make the Action repository public when you are ready for other repositories or the Marketplace to use it.
 2. Tag a release commit, for example `v1.0.0`, and publish a GitHub Release for that tag.
-3. Also maintain a movable major tag `v1` that points at the newest `v1.x.x` release. Consumers can then pin `leapwork/play-github-action@v1`.
+3. Also maintain a movable major tag `v1` that points at the newest `v1.x.x` release. Consumers can then pin `leapwork/trigger-play-runlist-action@v1`.
 
 Move `v1` forward when you publish a later `v1` release. Do not force-push other tags. Create a new major tag, such as `v2`, only for a breaking change, and point it at the matching `v2.x.x` release.
 
